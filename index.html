@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Донер - Меню</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Arial', sans-serif; }
+        body { background: #1a1a1a; color: #fff; padding-bottom: 100px; }
+        
+        /* Шапка */
+        .header {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #000;
+            padding: 20px;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+        }
+        .header h1 { font-size: 32px; font-weight: 900; text-transform: uppercase; }
+        .header p { font-size: 14px; margin-top: 5px; font-style: italic; }
+        
+        /* Категории */
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            padding: 15px 10px;
+            gap: 10px;
+            background: #1a1a1a;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .tab {
+            background: #333;
+            color: #FFD700;
+            border: 2px solid #FFD700;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-weight: bold;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab.active { background: #FFD700; color: #000; }
+        
+        /* Товары */
+        .category { padding: 10px 15px; }
+        .category-title {
+            color: #FFD700;
+            font-size: 22px;
+            font-weight: 900;
+            margin: 15px 0 10px;
+            text-transform: uppercase;
+            border-left: 5px solid #FFD700;
+            padding-left: 10px;
+        }
+        .product {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #444;
+        }
+        .product-info { flex: 1; }
+        .product-name { font-size: 16px; font-weight: bold; color: #FFD700; }
+        .product-desc { font-size: 12px; color: #aaa; margin: 5px 0; line-height: 1.3; }
+        .product-weight { font-size: 12px; color: #888; }
+        .product-right { text-align: right; margin-left: 10px; }
+        .product-price {
+            background: #FFD700;
+            color: #000;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        .add-btn {
+            background: #FFD700;
+            color: #000;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .qty-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #333;
+            border-radius: 20px;
+            padding: 4px;
+        }
+        .qty-btn {
+            background: #FFD700;
+            color: #000;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .qty-num { color: #fff; font-weight: bold; min-width: 20px; text-align: center; }
+        
+        /* Корзина */
+        .cart-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #FFD700;
+            color: #000;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.5);
+            z-index: 100;
+        }
+        .cart-info { font-weight: bold; }
+        .cart-total { font-size: 20px; }
+        .cart-btn {
+            background: #000;
+            color: #FFD700;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .hidden { display: none !important; }
+        
+        /* Модалка заказа */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.9);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-content {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 25px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-title { color: #FFD700; font-size: 22px; margin-bottom: 15px; }
+        .modal input, .modal textarea {
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            color: #fff;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        .modal textarea { resize: vertical; min-height: 60px; }
+        .modal-btns { display: flex; gap: 10px; margin-top: 10px; }
+        .modal-btns button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-cancel { background: #444; color: #fff; }
+        .btn-send { background: #FFD700; color: #000; }
+        
+        .cart-items {
+            background: #1a1a1a;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #333;
+            font-size: 14px;
+        }
+        .cart-item:last-child { border-bottom: none; }
+        .delivery-info {
+            background: #333;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🌯 ДОНЕР</h1>
+    <p>Вкусно. Быстро. С любовью!</p>
+</div>
+
+<div class="tabs" id="tabs">
+    <div class="tab active" data-cat="doner">🌯 Донеры</div>
+    <div class="tab" data-cat="ciabatta">🥖 Чиабатта</div>
+    <div class="tab" data-cat="hotdog">🌭 Хот-доги</div>
+    <div class="tab" data-cat="addon">➕ Добавки</div>
+</div>
+
+<div id="products"></div>
+
+<!-- Корзина -->
+<div class="cart-bar hidden" id="cartBar">
+    <div class="cart-info">
+        🛒 Корзина<br>
+        <span class="cart-total" id="cartTotal">0 р.</span>
+    </div>
+    <button class="cart-btn" onclick="openCheckout()">Оформить</button>
+</div>
+
+<!-- Модалка оформления -->
+<div class="modal hidden" id="checkoutModal">
+    <div class="modal-content">
+        <h2 class="modal-title">📝 Оформление заказа</h2>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="delivery-info">
+            🚚 Доставка по городу — 7 р.<br>
+            Бесплатно от 40 р. | Режим: 11:30–22:00
+        </div>
+        <input type="text" id="address" placeholder="📍 Адрес доставки (улица, дом, квартира)">
+        <input type="tel" id="phone" placeholder="📞 Телефон">
+        <textarea id="comment" placeholder="💬 Комментарий (необязательно)"></textarea>
+        <div class="modal-btns">
+            <button class="btn-cancel" onclick="closeCheckout()">Отмена</button>
+            <button class="btn-send" onclick="sendOrder()">Отправить заказ</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    tg.ready();
+
+    // Меню (цены из твоей картинки)
+    const menu = {
+        doner: [
+            { id: 'classic', name: 'Классическая', desc: 'Курица, капуста, свежий огурец, помидор, фирменный соус, лаваш.', weight: '470 г', price: 12 },
+            { id: 'spicy', name: 'Острая', desc: 'Курица, капуста, халапеньо, свежий огурец, помидор, фирменный соус, соус чили, лаваш.', weight: '470 г', price: 12 },
+            { id: 'cheese', name: 'Сырная', desc: 'Курица, помидор, сыр, солёный огурец, капуста, фирменный соус, сырный соус, лаваш.', weight: '500 г', price: 13 },
+            { id: 'hearty', name: 'Сытная', desc: 'Курица, помидор, бекон, капуста, красный лук, солёный огурец, фирменный соус, соус гриль, лаваш.', weight: '500 г', price: 14 },
+            { id: 'pepperoni', name: 'Донер с пепперони', desc: 'Курица, пепперони, капуста, свежий огурец, помидор, соус сладко-острый, соус чесночный, лаваш.', weight: '450-470 г', price: 14 },
+            { id: 'creamcheese', name: 'Донер крем-чиз', desc: 'Курица, помидор, сыр творожный, свежий огурец, капуста, соус терияки, соус чесночный, лаваш.', weight: '500 г', price: 14 },
+            { id: 'hunter', name: 'Донер Охотничий', desc: 'Курица, охотничьи колбаски, капуста, морковь по-корейски, солёный огурец, фирменный соус, лаваш.', weight: '500 г', price: 14 },
+            { id: 'fries', name: 'Донер с картошкой фри', desc: 'Курица, картофель фри, капуста, свежий огурец, помидор, фирменный соус, лаваш.', weight: '520-550 г', price: 14 }
+        ],
+        ciabatta: [
+            { id: 'ciabatta', name: 'Донер в чиабатте', desc: 'Курица, капуста, свежий огурец, помидор, фирменный соус, лаваш.', weight: '250 г', price: 9 }
+        ],
+        hotdog: [
+            { id: 'frenchdog', name: 'Френч-дог', desc: 'Булочка, охотничьи, кетчуп, майонез, горчичный соус.', weight: '', price: 7 },
+            { id: 'hotdog', name: 'Хот-дог', desc: 'Булочка, молочная сосиска, кетчуп, горчица, майонез.', weight: '', price: 6 }
+        ],
+        addon: [
+            { id: 'add_cheese', name: 'Сыр', desc: '', weight: '', price: 1 },
+            { id: 'add_jalapeno', name: 'Халапеньо', desc: '', weight: '', price: 1 },
+            { id: 'add_bacon', name: 'Бекон', desc: '', weight: '', price: 2 },
+            { id: 'add_pepperoni', name: 'Пепперони', desc: '', weight: '', price: 2 },
+            { id: 'add_fries', name: 'Картошка фри', desc: '', weight: '', price: 2 }
+        ]
+    };
+
+    const cart = {};
+    let currentCat = 'doner';
+
+    function renderProducts(cat) {
+        currentCat = cat;
+        const container = document.getElementById('products');
+        container.innerHTML = '';
+        const title = { doner: '🌯 Донеры', ciabatta: '🥖 Чиабатта', hotdog: '🌭 Хот-доги', addon: '➕ Добавки' }[cat];
+        container.innerHTML = `<div class="category"><div class="category-title">${title}</div></div>`;
+        const catDiv = container.querySelector('.category');
+        menu[cat].forEach(p => {
+            const qty = cart[p.id] || 0;
+            const el = document.createElement('div');
+            el.className = 'product';
+            el.innerHTML = `
+                <div class="product-info">
+                    <div class="product-name">${p.name}</div>
+                    ${p.desc ? `<div class="product-desc">${p.desc}</div>` : ''}
+                    ${p.weight ? `<div class="product-weight">⚖️ ${p.weight}</div>` : ''}
+                </div>
+                <div class="product-right">
+                    <div class="product-price">${p.price} р.</div>
+                    ${qty === 0 
+                        ? `<button class="add-btn" onclick="addToCart('${p.id}', '${cat}')">+</button>`
+                        : `<div class="qty-control">
+                             <button class="qty-btn" onclick="changeQty('${p.id}', '${cat}', -1)">−</button>
+                             <span class="qty-num">${qty}</span>
+                             <button class="qty-btn" onclick="changeQty('${p.id}', '${cat}', 1)">+</button>
+                           </div>`
+                    }
+                </div>
+            `;
+            catDiv.appendChild(el);
+        });
+    }
+
+    function addToCart(id, cat) {
+        const item = menu[cat].find(p => p.id === id);
+        cart[id] = (cart[id] || 0) + 1;
+        cart[id + '_name'] = item.name;
+        cart[id + '_price'] = item.price;
+        renderProducts(currentCat);
+        updateCartBar();
+        tg.HapticFeedback.impactOccurred('light');
+    }
+
+    function changeQty(id, cat, delta) {
+        cart[id] = (cart[id] || 0) + delta;
+        if (cart[id] <= 0) {
+            delete cart[id];
+            delete cart[id + '_name'];
+            delete cart[id + '_price'];
+        }
+        renderProducts(currentCat);
+        updateCartBar();
+    }
+
+    function updateCartBar() {
+        let total = 0, count = 0;
+        for (let key in cart) {
+            if (!key.endsWith('_name') && !key.endsWith('_price')) {
+                total += cart[key] * cart[key + '_price'];
+                count += cart[key];
+            }
+        }
+        const bar = document.getElementById('cartBar');
+        if (count > 0) {
+            bar.classList.remove('hidden');
+            document.getElementById('cartTotal').textContent = total + ' р. (' + count + ' шт.)';
+        } else {
+            bar.classList.add('hidden');
+        }
+    }
+
+    function openCheckout() {
+        const itemsDiv = document.getElementById('cartItems');
+        itemsDiv.innerHTML = '';
+        let total = 0;
+        for (let key in cart) {
+            if (!key.endsWith('_name') && !key.endsWith('_price')) {
+                const name = cart[key + '_name'];
+                const price = cart[key + '_price'];
+                const qty = cart[key];
+                const sum = price * qty;
+                total += sum;
+                itemsDiv.innerHTML += `<div class="cart-item"><span>${name} × ${qty}</span><span>${sum} р.</span></div>`;
+            }
+        }
+        // Доставка
+        const delivery = total >= 40 ? 0 : 7;
+        itemsDiv.innerHTML += `<div class="cart-item" style="color:#FFD700;font-weight:bold;"><span>🚚 Доставка</span><span>${delivery === 0 ? 'Бесплатно' : delivery + ' р.'}</span></div>`;
+        itemsDiv.innerHTML += `<div class="cart-item" style="color:#FFD700;font-weight:bold;font-size:16px;"><span>ИТОГО</span><span>${total + delivery} р.</span></div>`;
+        document.getElementById('checkoutModal').classList.remove('hidden');
+    }
+
+    function closeCheckout() {
+        document.getElementById('checkoutModal').classList.add('hidden');
+    }
+
+    function sendOrder() {
+        const address = document.getElementById('address').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const comment = document.getElementById('comment').value.trim();
+        if (!address) { tg.showAlert('Укажите адрес доставки!'); return; }
+        if (!phone) { tg.showAlert('Укажите телефон!'); return; }
+
+        let orderText = '🔥 НОВЫЙ ЗАКАЗ!\n\n';
+        orderText += `👤 Клиент: ${tg.initDataUnsafe?.user?.first_name || 'Неизвестно'}\n`;
+        orderText += `📞 Телефон: ${phone}\n`;
+        orderText += `📍 Адрес: ${address}\n`;
+        if (comment) orderText += `💬 Комментарий: ${comment}\n`;
+        orderText += '\n📦 Состав:\n';
+
+        let total = 0;
+        for (let key in cart) {
+            if (!key.endsWith('_name') && !key.endsWith('_price')) {
+                const name = cart[key + '_name'];
+                const price = cart[key + '_price'];
+                const qty = cart[key];
+                const sum = price * qty;
+                total += sum;
+                orderText += `• ${name} × ${qty} = ${sum} р.\n`;
+            }
+        }
+        const delivery = total >= 40 ? 0 : 7;
+        orderText += `\n🚚 Доставка: ${delivery === 0 ? 'Бесплатно' : delivery + ' р.'}\n`;
+        orderText += `💰 ИТОГО: ${total + delivery} р.`;
+
+        // Отправляем данные боту
+        tg.sendData(JSON.stringify({
+            type: 'order',
+            text: orderText,
+            total: total + delivery,
+            address, phone, comment
+        }));
+    }
+
+    // Переключение табов
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            renderProducts(tab.dataset.cat);
+        });
+    });
+
+    // Старт
+    renderProducts('doner');
+</script>
+
+</body>
+</html>
